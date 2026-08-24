@@ -1,174 +1,19 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>촬영</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>StreamOCR Capture</title>
 <style>
-  body{margin:0;background:#111;color:#eee;font:15px ui-monospace,Menlo,monospace}
-  video{width:100%;display:block;background:#000}
-  .bar{padding:12px;display:flex;gap:8px;align-items:center}
-  button{flex:1;font:inherit;background:#238636;color:#fff;border:0;border-radius:6px;padding:14px}
-  button.off{background:#30363d}
-  button:disabled{opacity:.4}
-  #dot{width:10px;height:10px;border-radius:50%;background:#f85149;flex:none}
-  #dot.on{background:#3fb950}
-  #stat{padding:0 12px 16px;color:#8b949e;white-space:pre-wrap;line-height:1.8}
-  b{color:#3fb950;font-weight:600}
-  .err{color:#f85149}
-</style>
-</head>
-<body>
-
-<div class="bar">
-  <span id="dot"></span>
-  <button id="go">촬영 시작</button>
-  <button id="end" class="off" disabled>중지</button>
-</div>
-
-<video id="v" autoplay muted playsinline></video>
-<div id="stat">대기 중</div>
-
+:root{--bg:#070b12;--panel:#101722;--line:#243044;--muted:#8fa0b8;--text:#f4f7fb;--cyan:#35d2c9;--blue:#5b8cff;--warn:#ffbf5b;--red:#ff647c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#17243b 0,var(--bg) 42%);color:var(--text);font:14px Inter,system-ui,sans-serif;min-height:100vh}button,input{font:inherit}.top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px}.brand{font-weight:850;letter-spacing:-.03em}.brand i{color:var(--cyan);font-style:normal}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px #ff647c18}.dot.on{background:var(--cyan);box-shadow:0 0 0 4px #35d2c922}.setup{margin:0 12px 9px;padding:10px;background:#101722dd;border:1px solid var(--line);border-radius:13px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.field label{display:block;color:var(--muted);font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.1em;margin:0 0 5px}.field input{width:100%;border:1px solid #2b3950;background:#0a1019;color:var(--text);border-radius:8px;padding:8px 9px;outline:none}.field input:focus{border-color:var(--blue)}.camera{position:relative;margin:0 12px;border:1px solid #29364a;border-radius:16px;overflow:hidden;background:#020305;aspect-ratio:16/9;box-shadow:0 18px 50px #0008}video,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#overlay{pointer-events:none}.scan{position:absolute;inset:11%;border:1px solid #ffffff2c;border-radius:13px}.scan:before,.scan:after{content:"";position:absolute;width:34px;height:34px}.scan:before{left:-1px;top:-1px;border-left:3px solid var(--cyan);border-top:3px solid var(--cyan);border-radius:11px 0}.scan:after{right:-1px;bottom:-1px;border-right:3px solid var(--cyan);border-bottom:3px solid var(--cyan);border-radius:0 11px}.badge{position:absolute;left:10px;top:10px;padding:6px 9px;border:1px solid #ffffff20;background:#080d16cc;backdrop-filter:blur(10px);border-radius:999px;font-size:10px}.guide{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:88%;padding:8px 11px;border-radius:9px;background:#ffbf5be8;color:#241500;font-size:11px;font-weight:750;display:none}.guide.show{display:block}.controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin:9px 12px}.primary,.secondary{border:0;border-radius:11px;padding:12px;font-weight:800;color:white}.primary{background:linear-gradient(135deg,var(--blue),#7c5cff);box-shadow:0 8px 24px #5b8cff36}.primary.stop{background:linear-gradient(135deg,#d84762,var(--red))}.secondary{background:#172131;border:1px solid #30405a;min-width:104px}.secondary:disabled,.primary:disabled{opacity:.45}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 12px}.metric{padding:8px 7px;border:1px solid var(--line);background:var(--panel);border-radius:10px}.metric b{display:block;font-size:15px}.metric span{color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.07em}.results{margin:9px 12px 20px;border:1px solid var(--line);background:var(--panel);border-radius:12px;overflow:hidden}.results header{padding:9px 11px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.results h2{font-size:12px;margin:0}.results small{color:var(--muted)}#words{display:flex;gap:6px;flex-wrap:wrap;padding:10px;min-height:45px}.word{padding:6px 8px;border-radius:7px;background:#18263a;color:#cfe0ff;border:1px solid #2b4161;font-size:12px}.empty{color:var(--muted);font-size:11px}.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#101722;border:1px solid var(--line);padding:9px 13px;border-radius:9px;display:none;z-index:9}@media(min-width:760px){body{max-width:720px;margin:auto}}
+</style></head><body>
+<div class="top"><div class="brand"><i>STREAM</i>OCR</div><div class="status"><span id="dot" class="dot"></span><span id="connection">대기 중</span></div></div>
+<section class="setup"><div class="field"><label>프로젝트</label><input id="project" value="영어 학습"></div><div class="field"><label>섹션</label><input id="section" value="Chapter 1"></div></section>
+<main class="camera"><video id="video" autoplay muted playsinline></video><canvas id="overlay"></canvas><div class="scan"></div><div class="badge">PAGE <b id="pageNo">01</b> · 수동 페이지 구분</div><div id="guide" class="guide">텍스트가 크게 보이도록 가까이 이동하세요</div></main>
+<div class="controls"><button id="start" class="primary">촬영 시작</button><button id="next" class="secondary" disabled>새 페이지</button></div>
+<section class="metrics"><div class="metric"><b id="fps">0.0</b><span>전송 FPS</span></div><div class="metric"><b id="latency">–</b><span>지연 p50</span></div><div class="metric"><b id="drop">0%</b><span>드롭</span></div><div class="metric"><b id="wordCount">0</b><span>인식 단어</span></div></section>
+<section class="results"><header><h2>현재 페이지 추출 결과</h2><small id="pageMeta">Page 01</small></header><div id="words"><span class="empty">촬영을 시작하면 인식 결과가 표시됩니다.</span></div></section><div id="toast" class="toast"></div>
 <script>
-const W = 1280, H = 720, FPS = 10, Q = 0.7;
-const v = document.getElementById('v');
-const stat = document.getElementById('stat');
-const dot = document.getElementById('dot');
-
-const cv = document.createElement('canvas');
-cv.width = W; cv.height = H;
-const ctx = cv.getContext('2d');
-
-let stream, ws, timer, busy = false;
-let seq = 0, sent = 0, dropped = 0, kb = 0, t0 = 0;
-const pending = new Map();
-const lat = [];
-
-// 세션 토큰 — 모니터 페이지의 QR/링크에 ?t= 로 실려 온다
-const TOKEN = new URLSearchParams(location.search).get('t') || '';
-
-// http → ws, https → wss 자동 선택 (ngrok에서 그대로 동작)
-const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://')
-             + location.host + '/ws/send?t=' + encodeURIComponent(TOKEN);
-
-async function go() {
-  document.getElementById('go').disabled = true;
-  stat.textContent = '카메라 권한 요청 중…';
-
-  // ① 권한 — 반드시 클릭 핸들러 안에서 호출 (iOS 요구사항)
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' },
-               width: { ideal: W }, height: { ideal: H } },
-      audio: false
-    });
-  } catch (e) {
-    const m = {
-      NotAllowedError : '권한이 거부됐습니다. 주소창 자물쇠 → 카메라 허용 후 새로고침하세요.',
-      NotFoundError   : '카메라를 찾을 수 없습니다.',
-      NotReadableError: '다른 앱이 카메라를 사용 중입니다.'
-    }[e.name] || ('오류: ' + e.name);
-    stat.innerHTML = '<span class="err">' + m + '</span>';
-    document.getElementById('go').disabled = false;
-    return;
-  }
-
-  v.srcObject = stream;
-  await v.play();
-  const s = stream.getVideoTracks()[0].getSettings();
-
-  // ② 소켓 연결
-  stat.textContent = '서버 연결 중…';
-  ws = new WebSocket(WS_URL);
-  ws.binaryType = 'arraybuffer';
-
-  ws.onopen = () => {
-    dot.classList.add('on');
-    seq = sent = dropped = kb = 0; lat.length = 0;
-    t0 = performance.now();
-    timer = setInterval(tick, 1000 / FPS);
-    document.getElementById('end').disabled = false;
-    stat.textContent = `전송 중  ${s.width}×${s.height}  facing=${s.facingMode || '미지원'}`;
-  };
-  ws.onmessage = e => {
-    const r = JSON.parse(e.data);
-    if (r.type && r.type !== 'ack') return;  // OCR/가이드 메시지는 다음 프론트 작업에서 표시
-    const t = pending.get(r.seq);
-    if (t !== undefined) { lat.push(performance.now() - t); pending.delete(r.seq); }
-    if (lat.length > 100) lat.shift();
-  };
-  ws.onerror = () => stat.innerHTML = '<span class="err">소켓 오류 발생</span>';
-  ws.onclose = (e) => {
-    dot.classList.remove('on');
-    const reason = {
-      1000: '정상 종료',
-      1006: '비정상 종료 — 서버에 닿지 못했거나 인증서가 거부됨',
-      1008: '토큰이 없거나 만료됨 — 모니터 화면의 QR을 다시 스캔하세요',
-      1009: '프레임이 너무 큼 (2MB 초과)',
-      1011: '서버 내부 오류'
-    }[e.code] || '';
-    stat.innerHTML = `<span class="err">연결 끊김  code=${e.code}  ${reason}\n${e.reason || ''}</span>`;
-    clearInterval(timer);
-    stream?.getTracks().forEach(t => t.stop());
-    document.getElementById('go').disabled = false;
-    document.getElementById('end').disabled = true;
-  };
-}
-
-function tick() {
-  if (!ws || ws.readyState !== 1) return;
-  if (busy) { dropped++; return; }                        // 인코딩 백프레셔
-  if (ws.bufferedAmount > 500000) { dropped++; return; }  // 전송 백프레셔
-
-  busy = true;
-  ctx.drawImage(v, 0, 0, W, H);
-
-  cv.toBlob(async b => {
-    if (!b || !ws || ws.readyState !== 1) { busy = false; return; }
-    const id = ++seq;
-    pending.set(id, performance.now());
-    ws.send(JSON.stringify({ seq: id, w: W, h: H }));   // ③ 헤더
-    ws.send(await b.arrayBuffer());                     // ④ 프레임
-    sent++; kb += b.size / 1024;
-    render();
-    busy = false;
-  }, 'image/jpeg', Q);
-}
-
-function p(arr, q) {
-  if (!arr.length) return '–';
-  const s = [...arr].sort((a, b) => a - b);
-  return (s[Math.floor(s.length * q)] / 1000).toFixed(2) + 's';
-}
-
-function render() {
-  const sec = (performance.now() - t0) / 1000;
-  const total = sent + dropped;
-  stat.innerHTML =
-    `전송 <b>${sent}</b>장   <b>${(sent / sec).toFixed(1)}</b> fps\n` +
-    `평균 <b>${(kb / sent).toFixed(0)}</b> KB/장   누적 ${(kb / 1024).toFixed(1)} MB\n` +
-    `왕복 p50 <b>${p(lat, .5)}</b>   p95 <b>${p(lat, .95)}</b>   드롭 ${total ? Math.round(dropped / total * 100) : 0}%`;
-}
-
-function end() {
-  clearInterval(timer);
-  if (ws) { ws.onclose = null; ws.close(); ws = null; }
-  stream?.getTracks().forEach(t => t.stop());   // 카메라 표시등 소등
-  dot.classList.remove('on');
-  document.getElementById('go').disabled = false;
-  document.getElementById('end').disabled = true;
-}
-
-document.getElementById('go').onclick = go;
-document.getElementById('end').onclick = end;
-addEventListener('pagehide', end);
-
-if (!isSecureContext)
-  stat.innerHTML = '<span class="err">HTTPS가 아닙니다. ngrok 주소로 접속하세요.</span>';
-else if (!TOKEN) {
-  stat.innerHTML = '<span class="err">세션 토큰이 없습니다. PC 모니터 화면의 QR을 스캔해 접속하세요.</span>';
-  document.getElementById('go').disabled = true;
-}
-</script>
-</body>
-</html>
+const W=1280,H=720,FPS=3,Q=.72,TOKEN=new URLSearchParams(location.search).get('t')||'';const $=id=>document.getElementById(id),video=$('video'),overlay=$('overlay'),ox=overlay.getContext('2d');overlay.width=W;overlay.height=H;const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const cx=canvas.getContext('2d');let stream,ws,timer,busy=false,running=false,seq=0,sent=0,dropped=0,startAt=0,pageIndex=1,pageId='',sessionId='',lastBoxes=[];const pending=new Map(),lat=[],pageWords=new Map();const slug=s=>(s.trim().toLowerCase().replace(/[^a-z0-9가-힣]+/g,'-')||'default');
+function setPage(index){pageIndex=index;pageId=`${sessionId}-p${index}`;if(!pageWords.has(pageId))pageWords.set(pageId,new Map());lastBoxes=[];drawBoxes();$('pageNo').textContent=String(index).padStart(2,'0');$('pageMeta').textContent=`Page ${String(index).padStart(2,'0')}`;renderWords()}function newPage(){setPage(pageIndex+1);toast(`페이지 ${pageIndex} 시작`)}function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1500)}
+function drawBoxes(){ox.clearRect(0,0,W,H);ox.font='600 24px system-ui';lastBoxes.forEach(t=>{const b=t.bbox;ox.strokeStyle='#35d2c9';ox.lineWidth=4;ox.strokeRect(b.x,b.y,b.w,b.h);const tw=ox.measureText(t.text).width+18;ox.fillStyle='#35d2c9';ox.fillRect(b.x,Math.max(0,b.y-32),tw,32);ox.fillStyle='#07100f';ox.fillText(t.text,b.x+9,Math.max(24,b.y-8))})}function renderWords(){const items=[...(pageWords.get(pageId)?.values()||[])];$('wordCount').textContent=items.length;$('words').innerHTML=items.length?items.map(x=>`<span class="word">${x.text}</span>`).join(''):'<span class="empty">현재 페이지에서 인식된 단어가 없습니다.</span>'}
+function handle(r){if(r.type==='ack'){const t=pending.get(r.seq);if(t!=null){lat.push(performance.now()-t);pending.delete(r.seq);if(lat.length>100)lat.shift()}return}if(r.type==='guide'){$('guide').classList.toggle('show',r.visible);return}if(r.type==='ocr_result'){lastBoxes=r.tokens||[];drawBoxes();$('guide').classList.toggle('show',!!r.guide?.visible);const target=pageWords.get(r.page?.id)||pageWords.get(pageId);(r.tokens||[]).forEach(x=>target?.set(x.text.toLowerCase(),x));renderWords()}}
+async function start(){if(running){stop();return}if(!TOKEN)return toast('모니터 QR로 접속해 주세요');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:W},height:{ideal:H}},audio:false});video.srcObject=stream;await video.play()}catch(e){return toast('카메라 권한을 확인해 주세요')}sessionId=crypto.randomUUID();setPage(1);seq=sent=dropped=0;lat.length=0;startAt=performance.now();ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/send?t='+encodeURIComponent(TOKEN));ws.onopen=()=>{running=true;$('dot').classList.add('on');$('connection').textContent='실시간 연결';$('start').textContent='촬영 중지';$('start').classList.add('stop');$('next').disabled=false;timer=setInterval(tick,1000/FPS)};ws.onmessage=e=>handle(JSON.parse(e.data));ws.onclose=()=>stop(false)}
+function tick(){if(busy||!ws||ws.readyState!==1){dropped++;return}if(ws.bufferedAmount>500000){dropped++;return}busy=true;cx.drawImage(video,0,0,W,H);canvas.toBlob(async b=>{if(!b){busy=false;return}const id=++seq,p=$('project').value.trim()||'기본 프로젝트',s=$('section').value.trim()||'일반';pending.set(id,performance.now());ws.send(JSON.stringify({seq:id,w:W,h:H,captured_at_ms:Date.now(),project_id:slug(p),project_name:p,section_id:slug(s),section_name:s,session_id:sessionId,page_id:pageId,page_index:pageIndex}));ws.send(await b.arrayBuffer());sent++;renderMetrics();busy=false},'image/jpeg',Q)}function renderMetrics(){const sec=(performance.now()-startAt)/1000,total=sent+dropped,sorted=[...lat].sort((a,b)=>a-b);$('fps').textContent=(sent/sec).toFixed(1);$('drop').textContent=(total?dropped/total*100:0).toFixed(0)+'%';$('latency').textContent=sorted.length?Math.round(sorted[Math.floor(sorted.length*.5)])+'ms':'–'}
+function stop(close=true){clearInterval(timer);if(close&&ws){ws.onclose=null;ws.close()}stream?.getTracks().forEach(t=>t.stop());ws=null;stream=null;running=false;$('dot').classList.remove('on');$('connection').textContent='대기 중';$('start').textContent='촬영 시작';$('start').classList.remove('stop');$('next').disabled=true} $('start').onclick=start;$('next').onclick=newPage;addEventListener('pagehide',()=>stop());['project','section'].forEach(id=>{if(localStorage.getItem('ocr-'+id))$(id).value=localStorage.getItem('ocr-'+id);$(id).onchange=()=>localStorage.setItem('ocr-'+id,$(id).value)});if(!isSecureContext)toast('카메라는 HTTPS에서 사용할 수 있습니다');
+</script></body></html>

@@ -19,6 +19,13 @@ class OCRJob:
     source_w: int
     source_h: int
     captured_at_ms: int
+    project_id: str = "default"
+    project_name: str = "기본 프로젝트"
+    section_id: str = "general"
+    section_name: str = "일반"
+    session_id: str = ""
+    page_id: str = "page-1"
+    page_index: int = 1
 
 
 ResultCallback = Callable[[OCRJob, list[OCRToken], float], Awaitable[None]]

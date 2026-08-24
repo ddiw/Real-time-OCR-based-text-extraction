@@ -32,8 +32,21 @@ WS_CLOSE_TOO_BIG = 1009
 WS_CLOSE_POLICY = 1008
 
 monitors: set[WebSocket] = set()   # PC 모니터 소켓들
+result_monitors: set[WebSocket] = set()
 stats = {"frames": 0, "bytes": 0, "started": None}
 session_words = SessionWords()
+
+
+async def broadcast_results(payload: dict) -> None:
+    message = json.dumps(payload, ensure_ascii=False)
+    dead = []
+    for socket in tuple(result_monitors):
+        try:
+            await socket.send_text(message)
+        except Exception:
+            dead.append(socket)
+    for socket in dead:
+        result_monitors.discard(socket)
 
 
 def token_ok(given: str | None) -> bool:
@@ -142,7 +155,12 @@ async def ws_send(ws: WebSocket):
 
     async def send_ocr_result(job, tokens, ocr_ms):
         nonlocal last_detected_at, guide_visible
-        added = session_words.add_tokens(tokens, job.seq)
+        added = session_words.add_tokens(tokens, job.seq, {
+            "project_id": job.project_id, "project_name": job.project_name,
+            "section_id": job.section_id, "section_name": job.section_name,
+            "session_id": job.session_id, "page_id": job.page_id,
+            "page_index": job.page_index,
+        })
         now = time.monotonic()
         if tokens:
             last_detected_at = now
@@ -150,6 +168,10 @@ async def ws_send(ws: WebSocket):
         guide_visible = show_guide
         payload = {
             "type": "ocr_result", "version": 1, "seq": job.seq,
+            "project": {"id": job.project_id, "name": job.project_name},
+            "section": {"id": job.section_id, "name": job.section_name},
+            "session_id": job.session_id,
+            "page": {"id": job.page_id, "index": job.page_index},
             "source": {"w": job.source_w, "h": job.source_h},
             "tokens": tokens, "new_words": added,
             "guide": {
@@ -163,6 +185,7 @@ async def ws_send(ws: WebSocket):
         try:
             async with send_lock:
                 await ws.send_text(json.dumps(payload, ensure_ascii=False))
+            await broadcast_results(payload)
         except (WebSocketDisconnect, RuntimeError):
             pass
 
@@ -232,6 +255,13 @@ async def ws_send(ws: WebSocket):
                     source_w=int(header.get("w") or r["image"].shape[1]),
                     source_h=int(header.get("h") or r["image"].shape[0]),
                     captured_at_ms=int(header.get("captured_at_ms") or time.time() * 1000),
+                    project_id=str(header.get("project_id") or "default"),
+                    project_name=str(header.get("project_name") or "기본 프로젝트"),
+                    section_id=str(header.get("section_id") or "general"),
+                    section_name=str(header.get("section_name") or "일반"),
+                    session_id=str(header.get("session_id") or ""),
+                    page_id=str(header.get("page_id") or "page-1"),
+                    page_index=int(header.get("page_index") or 1),
                 ))
             else:
                 dropped[r["reason"]] = dropped.get(r["reason"], 0) + 1
@@ -337,6 +367,22 @@ async def ws_watch(ws: WebSocket):
     except WebSocketDisconnect:
         monitors.discard(ws)
         print(f"[-] 모니터 연결 끊김 (남은 {len(monitors)}개)")
+
+
+@app.websocket("/ws/results")
+async def ws_results(ws: WebSocket):
+    """서버 → PC 대시보드 OCR/페이지 이벤트 전용 채널."""
+    if not token_ok(ws.query_params.get("t")):
+        await ws.accept()
+        await ws.close(code=WS_CLOSE_POLICY, reason="invalid token")
+        return
+    await ws.accept()
+    result_monitors.add(ws)
+    try:
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        result_monitors.discard(ws)
 
 
 if __name__ == "__main__":

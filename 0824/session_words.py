@@ -14,8 +14,9 @@ class SessionWords:
         self._seen: set[str] = set()
         self._lock = threading.Lock()
 
-    def add_tokens(self, tokens: list[dict], seq: int) -> list[dict]:
+    def add_tokens(self, tokens: list[dict], seq: int, context: dict | None = None) -> list[dict]:
         added = []
+        context = context or {}
         with self._lock:
             for token in tokens:
                 text = str(token.get("text", "")).strip()
@@ -29,6 +30,13 @@ class SessionWords:
                     "bbox": token.get("bbox", {}),
                     "seq": seq,
                     "created_at_ms": int(time.time() * 1000),
+                    "project_id": context.get("project_id", "default"),
+                    "project_name": context.get("project_name", "기본 프로젝트"),
+                    "section_id": context.get("section_id", "general"),
+                    "section_name": context.get("section_name", "일반"),
+                    "session_id": context.get("session_id", ""),
+                    "page_id": context.get("page_id", "page-1"),
+                    "page_index": int(context.get("page_index", 1)),
                 }
                 self._items[item["id"]] = item
                 self._seen.add(key)
@@ -49,7 +57,9 @@ class SessionWords:
     def csv_bytes(self) -> bytes:
         out = io.StringIO(newline="")
         writer = csv.writer(out)
-        writer.writerow(["id", "text", "confidence", "seq", "created_at_ms"])
+        fields = ("project_name", "section_name", "page_index", "text",
+                  "confidence", "seq", "created_at_ms", "id")
+        writer.writerow(fields)
         for item in self.list():
-            writer.writerow([item[k] for k in ("id", "text", "confidence", "seq", "created_at_ms")])
+            writer.writerow([item[k] for k in fields])
         return ("\ufeff" + out.getvalue()).encode("utf-8")

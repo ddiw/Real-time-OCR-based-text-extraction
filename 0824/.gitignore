@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+cert.pem
+key.pem
+cert.pem.bak
+key.pem.bak
+ngrok.exe
+.env

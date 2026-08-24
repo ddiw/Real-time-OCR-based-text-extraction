@@ -42,10 +42,11 @@ OpenCV 전처리
 WSS /ws/send?t={session_token}
 ```
 
-프레임마다 아래 두 메시지를 순서대로 보냅니다.
+프레임마다 아래 두 메시지를 순서대로 보냅니다. 프로젝트·섹션·세션·페이지
+식별자가 포함되어 같은 영상의 결과를 페이지별로 묶을 수 있습니다.
 
 ```json
-{"seq": 41, "w": 1280, "h": 720, "captured_at_ms": 1787547600123}
+{"seq":41,"w":1280,"h":720,"captured_at_ms":1787547600123,"project_id":"english","project_name":"영어 학습","section_id":"chapter-1","section_name":"Chapter 1","session_id":"uuid","page_id":"uuid-p1","page_index":1}
 ```
 
 그 다음 메시지는 JPEG 바이너리입니다. `captured_at_ms`는 선택값입니다.
@@ -70,6 +71,10 @@ WSS /ws/send?t={session_token}
   "type": "ocr_result",
   "version": 1,
   "seq": 41,
+  "project": {"id": "english", "name": "영어 학습"},
+  "section": {"id": "chapter-1", "name": "Chapter 1"},
+  "session_id": "uuid",
+  "page": {"id": "uuid-p1", "index": 1},
   "source": {"w": 1280, "h": 720},
   "tokens": [
     {
@@ -175,6 +180,20 @@ BOM을 포함하므로 Excel에서 한글이 깨지지 않습니다.
 ```powershell
 python -m pip install fastapi "uvicorn[standard]" opencv-python numpy
 python server.py
+```
+
+실제 OCR 설치 전 전체 UI와 바운딩 박스를 확인하려면 임시 OCR 모드를 켭니다.
+
+```powershell
+$env:OCR_DEMO="1"
+python server.py
+```
+
+임시 모드는 `Stream`, `OCR` 두 토큰을 고정된 바운딩 박스로 반환합니다. 실제
+운영 실행 전에는 환경 변수를 제거하세요.
+
+```powershell
+Remove-Item Env:OCR_DEMO
 ```
 
 `http://localhost:8000/monitor`를 열고 기존 방식으로 모바일을 연결합니다.
